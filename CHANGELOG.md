@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Keep `--json` output on stdout when `scan` also writes reports with `--out`.
+
 ## 0.1.0
 
 - Launch `entry-lens` with local npm package entry mapping.

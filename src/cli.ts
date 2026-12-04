@@ -30,10 +30,8 @@ async function main(argv: string[] = process.argv.slice(2)): Promise<void> {
   const result = await scanEntries({ root: options.root });
   if (options.out) {
     const files = await writeReports(result, options.out);
-    if (!options.json) {
-      console.log(renderText(result));
-      console.log(`Reports written to ${files.markdown}`);
-    }
+    console.log(options.json ? JSON.stringify(result, null, 2) : renderText(result));
+    if (!options.json) console.log(`Reports written to ${files.markdown}`);
     return;
   }
 

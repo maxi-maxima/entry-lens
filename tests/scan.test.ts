@@ -1,8 +1,12 @@
-import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { execFile } from "node:child_process";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { promisify } from "node:util";
 import { describe, expect, test } from "vitest";
 import { scanEntries } from "../src/index.js";
+
+const execFileAsync = promisify(execFile);
 
 async function makeWorkspace(): Promise<string> {
   const root = await mkdtemp(path.join(tmpdir(), "entry-lens-"));
@@ -81,5 +85,24 @@ describe("scanEntries", () => {
         field: "exports"
       })
     );
+  });
+
+  test("prints JSON while writing reports", async () => {
+    const root = await makeWorkspace();
+    const out = path.join(root, "reports");
+
+    const { stdout } = await execFileAsync(process.execPath, [
+      "--import",
+      "tsx",
+      path.resolve("src", "cli.ts"),
+      "scan",
+      root,
+      "--json",
+      "--out",
+      out
+    ]);
+
+    expect(JSON.parse(stdout)).toMatchObject({ packageName: "demo-entry" });
+    await expect(readFile(path.join(out, "entry-lens.json"), "utf8")).resolves.toContain('"packageName": "demo-entry"');
   });
 });
